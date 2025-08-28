@@ -1,0 +1,97 @@
+
+library(sf)       # For handling shapefiles
+library(raster)   # For working with raster data
+library(XPolaris) # For accessing POLARIS soil data
+
+# Function to download soil rasters for a given AOI shapefile
+download_soil_rasters <- function("C:/Users/kafle/Desktop/Precision centerUMN/Antofarm13", 
+                                  statistics = c('mean'), 
+                                  variables = c('ph', 'om', 'clay', 'sand', 'silt', 'bd', 'hb', 'n', 'alpha', 'ksat', 'lambda', 'theta_r', 'theta_s'), 
+                                  layersdepths = c('0_5', '5_15', '15_30', '30_60', '60_100', '100_200'), 
+                                  output_folder = "C:\\Users\\kafle\\DesktopPO\\LARIS Data") {
+  
+  # Read AOI shapefile
+  aoi <- st_read("C:\Users\kafle\Desktop\Precision centerUMN\Antofarm13")
+  
+  # Convert AOI to centroid points for soil extraction
+  aoi_centroids <- st_centroid(aoi)
+  
+  # Extract coordinates for all features
+  locations <- data.frame(
+    ID = paste0("LOC_", seq_len(nrow(aoi_centroids))),
+    lat = st_coordinates(aoi_centroids)[, 2],
+    long = st_coordinates(aoi_centroids)[, 1]
+  )
+  
+  # Ensure the output folder exists
+  if (!dir.exists("C:\Users\kafle\Desktop\Precision centerUMN\POlaris")) {
+    dir.create("C:\Users\kafle\Desktop\Precision centerUMN\POlaris", recursive = TRUE)
+  }
+  
+  # Download POLARIS images as GeoTIFFs (Fix the storage path issue)
+  df_ximages <- ximages(locations = locations,
+                        statistics = statistics,
+                        variables = variables,
+                        layersdepths = layersdepths,
+                        localPath = normalizePath(output_folder, winslash = "/"))
+  
+  # Print the paths of downloaded files
+  downloaded_files <- df_ximages$local_file
+  message("Downloaded raster GeoTIFF images are stored in: ", "C:\Users\kafle\Desktop\Precision centerUMN\POlaris")
+  print(downloaded_files)
+  
+  return(df_ximages)
+  
+  # Load necessary libraries
+  library(sf)       # For handling shapefiles
+  library(raster)   # For working with raster data
+  library(XPolaris) # For accessing POLARIS soil data
+  
+  # Function to download soil rasters for a given AOI shapefile
+  download_soil_rasters <- function(shapefile_path, 
+                                    statistics = c('mean'), 
+                                    variables = c('ph', 'om', 'clay', 'sand', 'silt', 'bd', 'hb', 'n', 'alpha', 'ksat', 'lambda', 'theta_r', 'theta_s'), 
+                                    layersdepths = c('0_5', '5_15', '15_30', '30_60', '60_100', '100_200'), 
+                                    output_folder = "C:/Users/kafle/Desktop/Precision_centerUMN/Polaris") {
+    
+    # Read AOI shapefile
+    aoi <- st_read(shapefile_path)
+    
+    # Convert AOI to centroid points for soil extraction
+    aoi_centroids <- st_centroid(aoi)
+    
+    # Extract coordinates for all features
+    locations <- data.frame(
+      ID = paste0("LOC_", seq_len(nrow(aoi_centroids))),
+      lat = st_coordinates(aoi_centroids)[, 2],
+      long = st_coordinates(aoi_centroids)[, 1]
+    )
+    
+    # Ensure the output folder exists
+    if (!dir.exists(output_folder)) {
+      dir.create(output_folder, recursive = TRUE)
+    }
+    
+    # Download POLARIS images as GeoTIFFs
+    df_ximages <- ximages(locations = locations,
+                          statistics = statistics,
+                          variables = variables,
+                          layersdepths = layersdepths,
+                          localPath = normalizePath(output_folder, winslash = "/"))
+    
+    # Print the paths of downloaded files
+    downloaded_files <- df_ximages$local_file
+    message("Downloaded raster GeoTIFF images are stored in: ", output_folder)
+    print(downloaded_files)
+    
+    return(df_ximages)
+  }
+  
+  # Example usage
+  shapefile_path <- "C:/Users/kafle/Desktop/Precision_centerUMN/Antofarm13.shp"
+  output_folder <- "C:/Users/kafle/Desktop/Precision_centerUMN/Polaris"
+  
+  download_soil_rasters(shapefile_path, output_folder = output_folder)
+  
+}
+
